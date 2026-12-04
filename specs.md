@@ -3,7 +3,7 @@
 ## 1. Objetivo e Escopo do Código
 Gerar uma aplicação web estática em **HTML5, CSS3 e JavaScript puro (ES6+)** — preferencialmente em um único arquivo `index.html` auto-contido (ou `index.html` + `styles.css` + `app.js` claramente separados) — que exiba uma escala semanal de funcionários lida diretamente da **Google Calendar API v3**.
 
-A especificação cobre exclusivamente o código, estrutura de dados, lógica de domínio, renderização, automações de tela e resiliência. Detalhes de infraestrutura, hospedagem ou configuração externa de dispositivo/nuvem estão fora do escopo.
+A especificação cobre exclusivamente o código, estrutura de dados, lógica de domínio, renderização, automações de tela e resiliência. Detalhes de infraestrutura, hospedagem ou configuração externa de dispositivo/nuvem estão fora do escopo, exceto a preparação para o GitHub Pages (seção 2.1).
 
 ---
 
@@ -27,6 +27,12 @@ const CONFIG = {
 ```
 
 Permitir sobrescrever parâmetros via `URLSearchParams` quando útil em testes (ex.: `?autoscroll=false`, `?speed=40`, `?date=2026-12-05` para simular outra data/hora).
+
+### 2.1 Publicação no GitHub Pages
+* A aplicação deve funcionar como site estático servido a partir de qualquer subcaminho (ex.: `https://usuario.github.io/shift-tracker/`): todos os recursos são referenciados por caminhos relativos (`./styles.css`, `./config.js`, `./app.js`).
+* `CALENDAR_ID` e `API_KEY` não são versionados. O `CONFIG` mantém valores de exemplo, e o arquivo `config.js` (ignorado pelo git; modelo em `config.example.js`) define `window.APP_CONFIG`, cujas chaves sobrescrevem as de `CONFIG` (`Object.assign`). O `config.js` é carregado antes de `app.js`.
+* O workflow `.github/workflows/pages.yml` (push na `main` ou execução manual) roda os testes, gera `config.js` a partir dos *secrets* `CALENDAR_ID` e `API_KEY` e da *variable* opcional `COMPANY_NAME`, e publica a pasta `src` via GitHub Actions.
+* A chave de API fica visível no site publicado; deve ser restrita à Google Calendar API e a referenciadores HTTP do domínio do Pages, e o calendário deve ser público.
 
 ---
 

@@ -416,7 +416,7 @@ h1 {
 }
 
 .is-today .day-name::after {
-  content: " · HOJE";
+  content: " \00B7  HOJE";
   font-size: 0.85em;
   letter-spacing: 0.04em;
 }
