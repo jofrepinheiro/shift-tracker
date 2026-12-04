@@ -31,6 +31,7 @@ let coveredRange = null;
 let lastRenderSignature = "";
 let lastDateKey = "";
 let scrollControllers = [];
+let selectedMobileDate = null;
 
 function getPositiveNumber(value, fallback) {
   const parsed = Number(value);
@@ -408,6 +409,61 @@ function renderWeek(containerId, sundayKey, todayKey, events, weekType) {
   container.replaceChildren(fragment);
 }
 
+function getMobileDateKeys(todayKey) {
+  const sunday = sundayForDateKey(todayKey);
+  return Array.from({ length: 14 }, (_, index) => addDaysToKey(sunday, index));
+}
+
+function renderMobileSchedule(todayKey) {
+  const dates = getMobileDateKeys(todayKey);
+  if (!selectedMobileDate || (lastDateKey && selectedMobileDate === lastDateKey)
+      || !dates.includes(selectedMobileDate)) {
+    selectedMobileDate = todayKey;
+  }
+
+  const select = document.getElementById("mobile-date");
+  const formatter = new Intl.DateTimeFormat(CONFIG.LOCALE, {
+    timeZone: CONFIG.TIMEZONE, weekday: "short", day: "2-digit", month: "2-digit"
+  });
+  select.replaceChildren(...dates.map((dateKey) => {
+    const option = document.createElement("option");
+    option.value = dateKey;
+    option.textContent = `${formatter.format(zonedDateTimeToDate(dateKey, 12, 0, 0))}${dateKey === todayKey ? " · Hoje" : ""}`;
+    return option;
+  }));
+  select.value = selectedMobileDate;
+  const selectedIndex = dates.indexOf(selectedMobileDate);
+  document.getElementById("mobile-previous").disabled = selectedIndex === 0;
+  document.getElementById("mobile-next").disabled = selectedIndex === dates.length - 1;
+  document.getElementById("mobile-today").disabled = selectedMobileDate === todayKey;
+  document.getElementById("mobile-day").replaceChildren(
+    renderDayColumn(selectedMobileDate, todayKey, normalizedEvents, "mobile")
+  );
+}
+
+function setupMobileNavigation() {
+  const todayKey = () => formatDateKey(getReferenceNow());
+  document.getElementById("mobile-date").addEventListener("change", (event) => {
+    selectedMobileDate = event.target.value;
+    renderMobileSchedule(todayKey());
+  });
+  for (const [id, direction] of [["mobile-previous", -1], ["mobile-next", 1]]) {
+    document.getElementById(id).addEventListener("click", () => {
+      const today = todayKey();
+      const dates = getMobileDateKeys(today);
+      const index = dates.indexOf(selectedMobileDate);
+      if (index >= 0 && dates[index + direction]) {
+        selectedMobileDate = dates[index + direction];
+      }
+      renderMobileSchedule(today);
+    });
+  }
+  document.getElementById("mobile-today").addEventListener("click", () => {
+    selectedMobileDate = todayKey();
+    renderMobileSchedule(selectedMobileDate);
+  });
+}
+
 function renderActiveEvents(activeEvents) {
   const container = document.getElementById("active-shifts");
   if (!activeEvents.length) {
@@ -424,16 +480,13 @@ function renderActiveEvents(activeEvents) {
     if (!isRosterEmployee(event.funcionario)) {
       name.append(createTextElement("span", "temporary-badge", "Temporário"));
     }
-    card.append(
-      name,
-      createTextElement("span", "active-role", event.cargo || "Função não informada")
-    );
+    card.append(name);
     const shift = document.createElement("div");
     shift.className = "active-shift";
-    shift.append(
-      createTextElement("strong", "", event.turno),
-      createTextElement("span", "", event.horarioLabel)
-    );
+    if (normalizeEmployeeName(event.turno) !== normalizeEmployeeName(event.funcionario)) {
+      shift.append(createTextElement("strong", "", event.turno));
+    }
+    shift.append(createTextElement("span", "", event.horarioLabel));
     card.append(shift);
     fragment.append(card);
   });
@@ -499,6 +552,7 @@ function renderBoard(now, force = false) {
   if (force || signature !== lastRenderSignature || todayKey !== lastDateKey) {
     renderWeek("current-week-grid", currentSunday, todayKey, normalizedEvents, "current");
     renderWeek("next-week-grid", nextSunday, todayKey, normalizedEvents, "next");
+    renderMobileSchedule(todayKey);
     renderActiveEvents(activeEvents);
     renderNotices(getTodayNotices(normalizedEvents, todayKey));
     lastRenderSignature = signature;
@@ -632,7 +686,7 @@ async function fetchEvents() {
       if (cache) {
         normalizedEvents = cache.events;
         coveredRange = cache.range;
-        updateSyncState(`Configuração pendente · exibindo cache de ${formatSyncTime(cache.timestamp)}`, "warning");
+        updateSyncState(`Configuração pendente · Calendar ID ou API Key ausentes em config.js · exibindo cache de ${formatSyncTime(cache.timestamp)}`, "warning");
         renderBoard(getReferenceNow());
       } else {
         updateSyncState("Configure o Calendar ID e a chave da API em config.js", "warning");
@@ -727,6 +781,7 @@ function startClock() {
 
 document.addEventListener("DOMContentLoaded", () => {
   updateBranding();
+  setupMobileNavigation();
   renderBoard(getReferenceNow(), true);
   startClock();
   window.addEventListener("resize", setupAutoScroll);

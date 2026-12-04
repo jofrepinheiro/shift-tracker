@@ -48,6 +48,22 @@
         </aside>
       </section>
 
+      <section class="mobile-schedule" aria-labelledby="mobile-schedule-title">
+        <div class="mobile-schedule-heading">
+          <h2 id="mobile-schedule-title">Escala do dia</h2>
+          <button type="button" id="mobile-today">Hoje</button>
+        </div>
+        <div class="mobile-day-navigation">
+          <button type="button" id="mobile-previous" aria-label="Dia anterior">&#8249;</button>
+          <div class="mobile-date-field">
+            <label for="mobile-date">Escolha uma data</label>
+            <select id="mobile-date"></select>
+          </div>
+          <button type="button" id="mobile-next" aria-label="Próximo dia">&#8250;</button>
+        </div>
+        <div id="mobile-day" aria-live="polite"></div>
+      </section>
+
       <div class="weeks">
         <section class="week-section current-week" aria-labelledby="current-week-title">
           <div class="week-heading">

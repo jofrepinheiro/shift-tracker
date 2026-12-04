@@ -661,6 +661,10 @@ h1 {
   display: none !important;
 }
 
+.mobile-schedule {
+  display: none;
+}
+
 @media (min-width: 1500px) and (min-height: 900px) {
   .dashboard {
     gap: 18px;
@@ -780,6 +784,87 @@ h1 {
 }
 
 @media (max-width: 700px) {
+  .mobile-schedule {
+    display: block;
+    padding: 16px;
+    border: 1px solid rgba(78, 212, 189, 0.6);
+    border-radius: 15px;
+    background: var(--panel);
+  }
+
+  .mobile-schedule-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .mobile-schedule-heading h2 {
+    margin: 0;
+    font-size: 21.25px;
+  }
+
+  .mobile-day-navigation {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .mobile-date-field {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .mobile-date-field label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .mobile-day-navigation button,
+  .mobile-schedule-heading button,
+  .mobile-date-field select {
+    min-height: 44px;
+    border: 1px solid #6b8491;
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--panel-raised);
+  }
+
+  .mobile-day-navigation button {
+    width: 44px;
+    flex: 0 0 44px;
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .mobile-schedule-heading button {
+    padding: 0 14px;
+  }
+
+  .mobile-date-field select {
+    width: 100%;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  .mobile-schedule button:disabled {
+    opacity: 0.5;
+  }
+
+  .mobile-schedule button:focus-visible,
+  .mobile-schedule select:focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+
+  .weeks {
+    display: none;
+  }
+
   .now-panel {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -865,6 +950,28 @@ h1 {
 
   .event-name {
     font-size: 16px;
+  }
+
+  .mobile-schedule .event-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mobile-schedule .event-name {
+    flex-wrap: wrap;
+    gap: 4px;
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .mobile-schedule .event-name-text,
+  .mobile-schedule .event-role {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .mobile-schedule .event-role {
+    text-align: left;
   }
 
   .event-role,

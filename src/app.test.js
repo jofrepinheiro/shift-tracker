@@ -237,3 +237,32 @@ test("[Férias] and [Atestado] create colored absence cards instead of day-off c
   assert.ok(byName("Clara").className.includes("is-day-off"));
   assert.equal(byName("Ana").children[1].children[0].textContent, "Férias");
 });
+
+test("mobile date navigation preserves selection and follows today across day and week changes", () => {
+  const { context } = createApp();
+  const elements = {};
+  for (const id of ["mobile-date", "mobile-previous", "mobile-next", "mobile-today", "mobile-day"]) {
+    elements[id] = createElement("div");
+    elements[id].replaceChildren = function (...children) { this.children = children; };
+  }
+  context.document.getElementById = (id) => elements[id];
+
+  run(context, 'renderMobileSchedule("2026-12-04"); lastDateKey = "2026-12-04"');
+  assert.equal(elements["mobile-date"].children.length, 14);
+  assert.equal(elements["mobile-date"].value, "2026-12-04");
+  assert.equal(elements["mobile-today"].disabled, true);
+
+  run(context, 'selectedMobileDate = "2026-12-09"; renderMobileSchedule("2026-12-04")');
+  assert.equal(elements["mobile-date"].value, "2026-12-09");
+  assert.equal(elements["mobile-today"].disabled, false);
+  run(context, 'renderMobileSchedule("2026-12-05"); lastDateKey = "2026-12-05"');
+  assert.equal(elements["mobile-date"].value, "2026-12-09");
+
+  run(context, 'selectedMobileDate = "2026-12-05"; renderMobileSchedule("2026-12-06"); lastDateKey = "2026-12-06"');
+  assert.equal(elements["mobile-date"].value, "2026-12-06");
+  assert.equal(elements["mobile-previous"].disabled, true);
+  run(context, 'selectedMobileDate = "2026-12-19"; renderMobileSchedule("2026-12-06")');
+  assert.equal(elements["mobile-next"].disabled, true);
+  run(context, 'selectedMobileDate = "2026-12-01"; renderMobileSchedule("2026-12-06")');
+  assert.equal(elements["mobile-date"].value, "2026-12-06");
+});
