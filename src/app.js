@@ -1,7 +1,7 @@
-// Ajuste o calendário, a chave de API e os parâmetros do painel neste objeto.
+// Calendário e chave de API vêm de config.js (window.APP_CONFIG), que não é versionado.
 const CONFIG = {
-  CALENDAR_ID: "50f842c0fe0fb7656896625fa2e7543adad7e605cada96a51c08becafda7450e@group.calendar.google.com",
-  API_KEY: "AIzaSyAuy6bHMImHD3DdtTmzjt7OZXCperXEjtI",
+  CALENDAR_ID: "SEU_CALENDAR_ID@group.calendar.google.com",
+  API_KEY: "SUA_GOOGLE_CALENDAR_API_KEY",
   COMPANY_NAME: "Unibom",
   ROSTER: ["Iurick", "Raquel", "Erick", "Natalice"],
   TIMEZONE: "America/Bahia",
@@ -19,6 +19,7 @@ const CONFIG = {
     folga: "var(--shift-day-off)"
   }
 };
+Object.assign(CONFIG, window.APP_CONFIG || {});
 
 const DAY_NAMES = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
 const queryParams = new URLSearchParams(window.location.search);
@@ -634,7 +635,7 @@ async function fetchEvents() {
         updateSyncState(`Configuração pendente · exibindo cache de ${formatSyncTime(cache.timestamp)}`, "warning");
         renderBoard(getReferenceNow());
       } else {
-        updateSyncState("Configure o Calendar ID e a chave da API em app.js", "warning");
+        updateSyncState("Configure o Calendar ID e a chave da API em config.js", "warning");
       }
     } catch (error) {
       updateSyncState(`Configuração pendente · ${error.message}`, "error");
