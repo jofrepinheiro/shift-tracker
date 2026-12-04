@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101923">
+    <title>Escala - Nome da Empresa</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="topbar">
+        <div class="brand">
+          <h1 id="app-title">Escala - Nome da Empresa</h1>
+        </div>
+        <div class="header-meta">
+          <div class="clock-block">
+            <div class="datetime-primary">
+              <time id="today-weekday" class="weekday">Carregando...</time>
+              <time id="clock" class="clock">--:--:--</time>
+            </div>
+            <time id="today-date" class="today-date">Carregando data...</time>
+          </div>
+        </div>
+      </header>
+
+      <section class="now-panel" aria-label="Trabalhando agora e avisos">
+        <div class="now-content" aria-labelledby="now-title">
+          <div class="section-heading now-heading">
+            <div>
+              <h2 id="now-title">Trabalhando agora</h2>
+            </div>
+            <span class="live-indicator"><span></span> AGORA</span>
+          </div>
+          <div id="active-shifts" class="active-shifts" aria-live="polite">
+            <p class="empty-state">Carregando escala...</p>
+          </div>
+        </div>
+        <aside class="notices-panel" aria-labelledby="notices-title">
+          <div class="section-heading notices-heading">
+            <div>
+              <h2 id="notices-title">Avisos</h2>
+            </div>
+          </div>
+          <ul id="notice-list" class="notice-list" aria-live="polite"></ul>
+        </aside>
+      </section>
+
+      <div class="weeks">
+        <section class="week-section current-week" aria-labelledby="current-week-title">
+          <div class="week-heading">
+            <div class="week-title">
+              <h2 id="current-week-title">Semana atual</h2>
+            </div>
+          </div>
+          <div class="week-grid" id="current-week-grid" aria-label="Escala da semana atual"></div>
+        </section>
+
+        <section class="week-section next-week" aria-labelledby="next-week-title">
+          <div class="week-heading">
+            <div class="week-title">
+              <h2 id="next-week-title">Próxima semana</h2>
+            </div>
+          </div>
+          <div class="week-grid" id="next-week-grid" aria-label="Escala da próxima semana"></div>
+        </section>
+      </div>
+
+      <footer class="statusbar">
+        <div class="sync-state" id="sync-state" role="status" aria-live="polite">
+          <span class="sync-dot"></span>
+          <span id="sync-message">Aguardando sincronização</span>
+        </div>
+        <span class="footer-label">ESCALA SEMANAL <span aria-hidden="true">·</span> ATUALIZAÇÃO AUTOMÁTICA</span>
+      </footer>
+    </main>
+  </body>
+</html>
