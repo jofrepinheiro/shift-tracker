@@ -32,6 +32,10 @@ jobs:
           API_KEY: ${{ secrets.API_KEY }}
           COMPANY_NAME: ${{ vars.COMPANY_NAME }}
         run: |
+          if [ -z "$CALENDAR_ID" ] || [ -z "$API_KEY" ]; then
+            echo "::error::Os secrets CALENDAR_ID e API_KEY precisam existir (Settings > Secrets and variables > Actions > Secrets) e não podem estar vazios."
+            exit 1
+          fi
           node -e "
             const config = { CALENDAR_ID: process.env.CALENDAR_ID, API_KEY: process.env.API_KEY };
             if (process.env.COMPANY_NAME) config.COMPANY_NAME = process.env.COMPANY_NAME;
