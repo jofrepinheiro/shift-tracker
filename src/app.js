@@ -580,8 +580,8 @@ function getRenderSignature(todayKey, activeEvents) {
 function setupAutoScroll() {
   scrollControllers.forEach((controller) => controller.stop());
   scrollControllers = [];
-  fitWeekCards();
   fitNowCards();
+  fitWeekCards();
   if (!AUTO_SCROLL_ENABLED) return;
 
   const selector = window.innerWidth > 900
@@ -609,20 +609,32 @@ function fitNowCards() {
     const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
     const available = list.clientHeight - padding;
     const heights = cards.map((card) => card.getBoundingClientRect().height);
-    return { cards, padding, available, heights };
+    const vertical = list.classList.contains("notice-list");
+    const gap = vertical ? parseFloat(style.rowGap) : 0;
+    const visibleHeights = heights.slice().sort((a, b) => b - a).slice(0, 4);
+    const visibleGap = gap * (visibleHeights.length - 1);
+    const total = visibleHeights.reduce((sum, height) => sum + height, 0);
+    const scale = total > 0 ? Math.min(1, Math.max(0, available - visibleGap - 2) / total) : 1;
+    return { cards, padding, available, heights, vertical, gap, scale };
   });
 
   adjustments.forEach((adjustment) => {
     if (!adjustment || adjustment.available <= 2) return;
     adjustment.cards.forEach((card, index) => {
       const height = adjustment.heights[index];
-      card.style.zoom = height > 0 ? Math.min(1, (adjustment.available - 2) / height) : 1;
+      const scale = adjustment.vertical ? adjustment.scale
+        : height > 0 ? Math.min(1, (adjustment.available - 2) / height) : 1;
+      if (scale > 0) card.style.zoom = scale;
     });
   });
 
   const limits = adjustments.map((adjustment) => {
     if (!adjustment || adjustment.cards.length <= 4) return null;
-    return adjustment.padding + Math.max(...adjustment.cards.map((card) => card.getBoundingClientRect().height)) + 1;
+    const heights = adjustment.cards.map((card) => card.getBoundingClientRect().height).sort((a, b) => b - a);
+    const content = adjustment.vertical
+      ? heights.slice(0, 4).reduce((sum, height) => sum + height, 0) + adjustment.gap * 3
+      : heights[0];
+    return adjustment.padding + content + 1;
   });
   limits.forEach((limit, index) => {
     if (limit !== null) lists[index].style.maxHeight = `${limit}px`;
