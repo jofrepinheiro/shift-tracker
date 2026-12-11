@@ -195,7 +195,12 @@ test("fits four current cards independently and limits scrolling to extra cards"
     style: {},
     getBoundingClientRect: () => ({ height })
   }));
-  const list = { style: {}, clientHeight: 32, querySelectorAll: () => cards };
+  const list = {
+    style: {},
+    classList: { contains: () => false },
+    clientHeight: 32,
+    querySelectorAll: () => cards
+  };
   context.document.querySelectorAll = () => [list];
   context.window.innerWidth = 1024;
   context.window.getComputedStyle = () => ({ paddingTop: "0px", paddingBottom: "0px" });
@@ -213,6 +218,47 @@ test("fits four current cards independently and limits scrolling to extra cards"
   run(context, "fitNowCards()");
   assert.equal(list.style.maxHeight, "");
   assert.ok(cards.every((card) => card.style.zoom === ""));
+});
+
+test("fits four notices vertically and reserves scrolling for further notices", () => {
+  const { context } = createApp();
+  const createCard = () => {
+    const card = { style: {} };
+    card.getBoundingClientRect = () => ({ height: 12 * (Number(card.style.zoom) || 1) });
+    return card;
+  };
+  const cards = Array.from({ length: 4 }, createCard);
+  const list = {
+    style: {},
+    classList: { contains: (name) => name === "notice-list" },
+    clientHeight: 40,
+    querySelectorAll: () => cards
+  };
+  context.document.querySelectorAll = () => [list];
+  context.window.innerWidth = 1024;
+  context.window.getComputedStyle = () => ({ paddingTop: "0px", paddingBottom: "0px", rowGap: "1px" });
+
+  run(context, "fitNowCards()");
+  const total = cards.reduce((sum, card) => sum + card.getBoundingClientRect().height, 3);
+  assert.ok(total <= list.clientHeight);
+  assert.equal(list.style.maxHeight, "");
+
+  cards.push(createCard());
+  run(context, "fitNowCards()");
+  assert.ok(parseFloat(list.style.maxHeight) <= list.clientHeight);
+});
+
+test("fits the upper panels before sizing the weekly cards", () => {
+  const { context } = createApp();
+  context.calls = [];
+  context.window.innerWidth = 1024;
+  context.document.querySelectorAll = () => [];
+  run(context, `
+    fitNowCards = () => calls.push("now");
+    fitWeekCards = () => calls.push("week");
+    setupAutoScroll();
+  `);
+  assert.deepEqual(context.calls, ["now", "week"]);
 });
 
 test("fullscreen toggle follows fullscreen changes and reports failures", async () => {

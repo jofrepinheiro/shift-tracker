@@ -745,8 +745,8 @@ h1 {
 
   .dashboard .now-panel {
     min-height: 0;
-    max-height: 160px;
-    max-height: min(160px, 25vh);
+    max-height: 128px;
+    max-height: min(128px, 25vh);
     flex: 0 1 auto;
   }
 
@@ -756,15 +756,16 @@ h1 {
     min-height: 0;
     flex-direction: column;
     overflow: hidden;
+    padding: 8px 12px;
   }
 
   .now-panel .section-heading {
     flex: 0 0 auto;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
 
   .now-panel .section-heading h2 {
-    font-size: 16px;
+    font-size: 14px;
   }
 
   .now-panel .active-shifts,
@@ -784,14 +785,14 @@ h1 {
     display: block;
     min-width: 0;
     margin: 0;
-    padding: 3px 4px;
+    padding: 2px 4px;
   }
 
   .now-panel .active-name {
     display: block;
     overflow: visible;
     overflow-wrap: break-word;
-    font-size: 11px;
+    font-size: 10.5px;
     line-height: 1.2;
     white-space: normal;
   }
@@ -812,12 +813,17 @@ h1 {
     margin: 0 0 0 4px;
   }
 
+  .now-panel .notice-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+  }
+
   .now-panel .notice-list li {
     min-width: 0;
-    padding: 3px 4px;
+    padding: 0 4px;
     overflow-wrap: break-word;
-    font-size: 11px;
-    line-height: 1.2;
+    font-size: 10px;
+    line-height: 1;
   }
 
   .now-panel .empty-state,
@@ -858,7 +864,7 @@ h1 {
 
   .now-content,
   .notices-panel {
-    padding: 19px 22px 21px;
+    padding: 10px 16px;
   }
 
   .day-heading {
@@ -901,13 +907,13 @@ h1 {
   }
 
   .dashboard .now-panel {
-    max-height: 100px;
-    max-height: min(100px, 25vh);
+    max-height: 82px;
+    max-height: min(82px, 25vh);
   }
 
   .now-content,
   .notices-panel {
-    padding: 10px 16px;
+    padding: 6px 12px;
   }
 
   .section-heading {
@@ -958,13 +964,13 @@ h1 {
   }
 
   .is-short-viewport .dashboard .now-panel {
-    max-height: 78px;
-    max-height: min(78px, 25vh);
+    max-height: 62px;
+    max-height: min(62px, 25vh);
   }
 
   .is-short-viewport .now-content,
   .is-short-viewport .notices-panel {
-    padding: 6px 12px;
+    padding: 4px 10px;
   }
 
   .is-short-viewport .empty-state {
