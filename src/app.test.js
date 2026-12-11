@@ -159,6 +159,88 @@ test("reuses time-zone formatters across repeated clock updates", () => {
   assert.equal(created, 1);
 });
 
+test("fits up to four week cards and reserves scroll space for a fifth", () => {
+  const { context } = createApp();
+  const cards = Array.from({ length: 4 }, () => ({
+    style: {},
+    getBoundingClientRect: () => ({ height: 30 })
+  }));
+  const list = {
+    clientHeight: 100,
+    style: {},
+    querySelectorAll: () => cards
+  };
+  context.document.querySelectorAll = () => [list];
+  context.window.innerWidth = 1024;
+  context.window.getComputedStyle = (element) => element === list
+    ? { paddingTop: "4px", paddingBottom: "4px" }
+    : { marginTop: "0px", marginBottom: "2px" };
+
+  run(context, "fitWeekCards()");
+  assert.ok(cards.every((card) => card.style.zoom < 1));
+  assert.equal(list.style.maxHeight, "");
+  cards.push({ style: {}, getBoundingClientRect: () => ({ height: 30 }) });
+  run(context, "fitWeekCards()");
+  assert.ok(parseFloat(list.style.maxHeight) > 0);
+
+  context.window.innerWidth = 390;
+  run(context, "fitWeekCards()");
+  assert.equal(list.style.maxHeight, "");
+  assert.ok(cards.every((card) => card.style.zoom === ""));
+});
+
+test("fullscreen toggle follows fullscreen changes and reports failures", async () => {
+  const { context } = createApp();
+  const listeners = {};
+  const documentListeners = {};
+  const button = {
+    attributes: {},
+    addEventListener: (name, callback) => { listeners[name] = callback; },
+    setAttribute(name, value) { this.attributes[name] = value; }
+  };
+  const errorMessage = {};
+  const root = {
+    requestFullscreen() {
+      context.document.fullscreenElement = root;
+      documentListeners.fullscreenchange();
+      return Promise.resolve();
+    }
+  };
+  context.document.documentElement = root;
+  context.document.getElementById = (id) => id === "fullscreen-toggle" ? button : errorMessage;
+  context.document.addEventListener = (name, callback) => { documentListeners[name] = callback; };
+  context.document.exitFullscreen = () => {
+    context.document.fullscreenElement = null;
+    documentListeners.fullscreenchange();
+    return Promise.resolve();
+  };
+  context.console = { error() {} };
+  run(context, "setupFullscreen()");
+  listeners.click();
+  assert.equal(button.textContent, "Sair da tela cheia");
+  assert.equal(button.attributes["aria-pressed"], "true");
+  listeners.click();
+  assert.equal(button.textContent, "Tela cheia");
+  assert.equal(button.attributes["aria-pressed"], "false");
+
+  root.requestFullscreen = () => Promise.reject(new Error("negado"));
+  run(context, "setupFullscreen()");
+  listeners.click();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(errorMessage.hidden, false);
+  assert.match(errorMessage.textContent, /Não foi possível/);
+});
+
+test("disables fullscreen when the browser does not support it", () => {
+  const { context } = createApp();
+  const button = {};
+  context.document.documentElement = {};
+  context.document.getElementById = (id) => id === "fullscreen-toggle" ? button : {};
+  run(context, "setupFullscreen()");
+  assert.equal(button.disabled, true);
+  assert.match(button.title, /não disponível/);
+});
+
 test("weeks run chronologically from Sunday to Saturday across calendar boundaries", () => {
   const { context } = createApp();
   for (const date of ["2026-11-29", "2026-12-03", "2026-12-05"]) {
