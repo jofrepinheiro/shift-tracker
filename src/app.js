@@ -583,6 +583,19 @@ function setupAutoScroll() {
   });
 }
 
+function updateViewportHeight() {
+  const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  if (height > 0) {
+    document.documentElement.style.setProperty("--dashboard-height", `${height}px`);
+    document.documentElement.classList.toggle("is-short-viewport", height <= 650);
+  }
+}
+
+function handleViewportResize() {
+  updateViewportHeight();
+  setupAutoScroll();
+}
+
 function createAutoScrollController(element) {
   let frameId = 0;
   let lastFrameTime = 0;
@@ -787,9 +800,11 @@ function startClock() {
 document.addEventListener("DOMContentLoaded", () => {
   updateBranding();
   setupMobileNavigation();
+  updateViewportHeight();
   renderBoard(getReferenceNow(), true);
   startClock();
-  window.addEventListener("resize", setupAutoScroll);
+  window.addEventListener("resize", handleViewportResize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", handleViewportResize);
   fetchEvents();
   window.setInterval(fetchEvents, CONFIG.POLL_INTERVAL_MS);
 });
