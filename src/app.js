@@ -358,6 +358,11 @@ function createDayOffCard(name) {
   });
 }
 
+function replaceChildren(element, ...children) {
+  while (element.firstChild) element.removeChild(element.firstChild);
+  element.append(...children);
+}
+
 function renderDayColumn(dateKey, todayKey, events, weekType) {
   const column = document.createElement("section");
   column.className = `day-column${dateKey === todayKey ? " is-today" : ""}`;
@@ -406,7 +411,7 @@ function renderWeek(containerId, sundayKey, todayKey, events, weekType) {
   getWeekKeys(sundayKey).forEach((dateKey) => {
     fragment.append(renderDayColumn(dateKey, todayKey, events, weekType));
   });
-  container.replaceChildren(fragment);
+  replaceChildren(container, fragment);
 }
 
 function getMobileDateKeys(todayKey) {
@@ -425,7 +430,7 @@ function renderMobileSchedule(todayKey) {
   const formatter = new Intl.DateTimeFormat(CONFIG.LOCALE, {
     timeZone: CONFIG.TIMEZONE, weekday: "short", day: "2-digit", month: "2-digit"
   });
-  select.replaceChildren(...dates.map((dateKey) => {
+  replaceChildren(select, ...dates.map((dateKey) => {
     const option = document.createElement("option");
     option.value = dateKey;
     option.textContent = `${formatter.format(zonedDateTimeToDate(dateKey, 12, 0, 0))}${dateKey === todayKey ? " · Hoje" : ""}`;
@@ -436,7 +441,7 @@ function renderMobileSchedule(todayKey) {
   document.getElementById("mobile-previous").disabled = selectedIndex === 0;
   document.getElementById("mobile-next").disabled = selectedIndex === dates.length - 1;
   document.getElementById("mobile-today").disabled = selectedMobileDate === todayKey;
-  document.getElementById("mobile-day").replaceChildren(
+  replaceChildren(document.getElementById("mobile-day"),
     renderDayColumn(selectedMobileDate, todayKey, normalizedEvents, "mobile")
   );
 }
@@ -467,7 +472,7 @@ function setupMobileNavigation() {
 function renderActiveEvents(activeEvents) {
   const container = document.getElementById("active-shifts");
   if (!activeEvents.length) {
-    container.replaceChildren(createTextElement("p", "empty-state", "Nenhum turno em andamento neste horário"));
+    replaceChildren(container, createTextElement("p", "empty-state", "Nenhum turno em andamento neste horário"));
     return;
   }
 
@@ -490,7 +495,7 @@ function renderActiveEvents(activeEvents) {
     card.append(shift);
     fragment.append(card);
   });
-  container.replaceChildren(fragment);
+  replaceChildren(container, fragment);
 }
 
 function updateClock(now) {
@@ -526,7 +531,7 @@ function updateBranding() {
 function renderNotices(notices) {
   const list = document.getElementById("notice-list");
   const isEmpty = notices.length === 0;
-  list.replaceChildren(...(isEmpty ? ["Nenhum aviso no momento"] : notices).map((notice) => {
+  replaceChildren(list, ...(isEmpty ? ["Nenhum aviso no momento"] : notices).map((notice) => {
     const item = document.createElement("li");
     if (isEmpty) item.className = "notice-empty";
     item.textContent = notice;

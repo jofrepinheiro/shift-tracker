@@ -665,6 +665,39 @@ h1 {
   display: none;
 }
 
+@media (min-width: 901px) {
+  .dashboard {
+    height: 100vh;
+    min-height: 0;
+  }
+
+  .topbar,
+  .statusbar {
+    flex: 0 0 auto;
+  }
+
+  .dashboard .now-panel {
+    min-height: 0;
+    max-height: 160px;
+    max-height: min(160px, 25vh);
+    flex: 0 1 auto;
+  }
+
+  .now-content,
+  .notices-panel {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .weeks {
+    flex: 1 1 0;
+  }
+
+  .week-section {
+    min-height: 0;
+  }
+}
+
 @media (min-width: 1500px) and (min-height: 900px) {
   .dashboard {
     gap: 18px;
@@ -714,6 +747,11 @@ h1 {
 
   .now-panel {
     min-height: 100px;
+  }
+
+  .dashboard .now-panel {
+    max-height: 100px;
+    max-height: min(100px, 25vh);
   }
 
   .now-content,
@@ -807,9 +845,12 @@ h1 {
 
   .mobile-day-navigation {
     display: flex;
-    align-items: end;
-    gap: 8px;
+    align-items: flex-end;
     margin-bottom: 14px;
+  }
+
+  .mobile-day-navigation > * + * {
+    margin-left: 8px;
   }
 
   .mobile-date-field {

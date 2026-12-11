@@ -137,6 +137,7 @@ O layout deve ser projetado para visualização em monitor/TV em modo paisagem, 
 Organizar a área principal em duas seções verticais:
 * Não exibir subtítulos auxiliares nem números antes dos títulos das semanas.
 * Em ambas as grades, exibir as datas em ordem cronológica de **Domingo** a **Sábado**, de acordo com os limites das semanas e as datas consultadas.
+* No desktop (largura a partir de 901px), ajustar o painel completo à altura da tela sem rolagem da página. Preservar a rolagem automática nas colunas com excesso de cards e permitir rolagem interna em "Trabalhando agora" e "Avisos" quando necessário.
 
 1. **Semana Atual (Superior):**
    * Maior destaque visual (borda/cabeçalho realçado, maior densidade de contraste).
@@ -180,6 +181,7 @@ Usar um layout compacto que exiba pelo menos **4 eventos completos por coluna se
 
 ## 7. Critérios de Qualidade do Código Gerado
 * Zero dependências externas obrigatórias (sem frameworks pesados ou CDNs de UI).
+* Manter compatibilidade com Chrome 75 no Android, inclusive na inicialização, renderização e navegação móvel.
 * Código modular em JavaScript bem estruturado (funções puras para datas, parsing de eventos e filtro de ativos; funções dedicadas de renderização e auto-scroll).
 * CSS responsivo para Full HD (`1920x1080`) e resoluções próximas, com variáveis CSS (`:root`) para cores, fontes, espaçamentos e cores por turno.
 * **Layout mobile (largura até 700px):** mostrar "Trabalhando agora" e "Avisos" antes da escala do dia. Exibir um dia por vez, com seletor de data e botões anterior/próximo para navegar pelos 14 dias da semana atual e da próxima; disponibilizar um botão para voltar a hoje. Não avançar automaticamente. Preservar a data escolhida durante as atualizações; na virada do dia, acompanhar hoje se ele estava selecionado e, caso a data escolhida saia do período, voltar a hoje. Ocultar as grades semanais apenas no mobile. Exibir cards legíveis sem rolagem horizontal ou interna; usar a rolagem normal da página.
