@@ -189,6 +189,32 @@ test("fits up to four week cards and reserves scroll space for a fifth", () => {
   assert.ok(cards.every((card) => card.style.zoom === ""));
 });
 
+test("fits four current cards independently and limits scrolling to extra cards", () => {
+  const { context } = createApp();
+  const cards = [20, 40, 20, 20].map((height) => ({
+    style: {},
+    getBoundingClientRect: () => ({ height })
+  }));
+  const list = { style: {}, clientHeight: 32, querySelectorAll: () => cards };
+  context.document.querySelectorAll = () => [list];
+  context.window.innerWidth = 1024;
+  context.window.getComputedStyle = () => ({ paddingTop: "0px", paddingBottom: "0px" });
+
+  run(context, "fitNowCards()");
+  assert.equal(cards[0].style.zoom, 1);
+  assert.equal(cards[1].style.zoom, 0.75);
+  assert.equal(list.style.maxHeight, "");
+
+  cards.push({ style: {}, getBoundingClientRect: () => ({ height: 20 }) });
+  run(context, "fitNowCards()");
+  assert.ok(parseFloat(list.style.maxHeight) > 0);
+
+  context.window.innerWidth = 390;
+  run(context, "fitNowCards()");
+  assert.equal(list.style.maxHeight, "");
+  assert.ok(cards.every((card) => card.style.zoom === ""));
+});
+
 test("fullscreen toggle follows fullscreen changes and reports failures", async () => {
   const { context } = createApp();
   const listeners = {};
