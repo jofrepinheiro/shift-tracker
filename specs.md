@@ -121,6 +121,7 @@ O layout deve ser projetado para visualização em monitor/TV em modo paisagem, 
 
 ### 5.1 Cabeçalho Superior
 * Exibir o título `Escala - ${CONFIG.COMPANY_NAME}` no painel e usar o mesmo texto como título da aba do navegador.
+* Destacar o título no desktop sem aumentar a altura necessária para o cabeçalho.
 * Não exibir ícone de marca, texto auxiliar de operação ou indicadores de ciclo em nenhum painel.
 * **Relógio e data atual:** relógio em tempo real (`HH:MM:SS`) atualizado a cada `1000ms`, data completa em `pt-BR` e dia da semana com destaque tipográfico equivalente ao relógio.
 * **Status de sincronização:** indicador discreto com horário da última atualização bem-sucedida e aviso visual sutil caso esteja exibindo dados em cache por falha de rede.
@@ -137,7 +138,9 @@ O layout deve ser projetado para visualização em monitor/TV em modo paisagem, 
 Organizar a área principal em duas seções verticais:
 * Não exibir subtítulos auxiliares nem números antes dos títulos das semanas.
 * Em ambas as grades, exibir as datas em ordem cronológica de **Domingo** a **Sábado**, de acordo com os limites das semanas e as datas consultadas.
-* No desktop (largura a partir de 901px), ajustar o painel completo à altura da tela sem rolagem da página. Preservar a rolagem automática nas colunas com excesso de cards e permitir rolagem interna em "Trabalhando agora" e "Avisos" quando necessário.
+* No desktop (largura a partir de 901px), ajustar o painel completo à altura visível do navegador, inclusive quando houver barras do navegador, sem rolagem da página. Preservar a rolagem automática nas colunas com excesso de cards e permitir rolagem interna em "Trabalhando agora" e "Avisos" quando necessário.
+* Com altura visível de até 650px no desktop, compactar os cards semanais, mantendo nome, horário ou ausência legíveis; cargo continua disponível quando informado.
+* Manter espaçamento entre as seções do painel, entre as duas semanas e entre os grupos de cards de cada dia no desktop, inclusive no Chrome 75.
 
 1. **Semana Atual (Superior):**
    * Maior destaque visual (borda/cabeçalho realçado, maior densidade de contraste).

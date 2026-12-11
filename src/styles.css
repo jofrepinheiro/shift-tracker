@@ -110,7 +110,10 @@ h1 {
   display: flex;
   align-items: baseline;
   justify-content: flex-end;
-  gap: 18px;
+}
+
+.datetime-primary > * + * {
+  margin-left: 18px;
 }
 
 .clock,
@@ -666,9 +669,25 @@ h1 {
 }
 
 @media (min-width: 901px) {
+  .brand {
+    padding-left: 10px;
+    border-left: 4px solid var(--teal);
+  }
+
+  .brand h1 {
+    color: #ffffff;
+    font-weight: 800;
+  }
+
   .dashboard {
     height: 100vh;
+    height: var(--dashboard-height, 100vh);
     min-height: 0;
+    gap: 0;
+  }
+
+  .dashboard > * + * {
+    margin-top: 16px;
   }
 
   .topbar,
@@ -691,17 +710,29 @@ h1 {
 
   .weeks {
     flex: 1 1 0;
+    gap: 0;
+  }
+
+  .week-section + .week-section {
+    margin-top: 14px;
   }
 
   .week-section {
     min-height: 0;
   }
+
+  .week-grid {
+    column-gap: 2px;
+  }
 }
 
 @media (min-width: 1500px) and (min-height: 900px) {
   .dashboard {
-    gap: 18px;
     padding: 30px 38px;
+  }
+
+  .dashboard > * + * {
+    margin-top: 18px;
   }
 
   .now-panel {
@@ -737,8 +768,11 @@ h1 {
 
 @media (min-width: 901px) and (max-height: 950px) {
   .dashboard {
-    gap: 6px;
     padding: 6px 24px;
+  }
+
+  .dashboard > * + * {
+    margin-top: 6px;
   }
 
   .topbar {
@@ -768,8 +802,8 @@ h1 {
     min-height: 40px;
   }
 
-  .weeks {
-    gap: 8px;
+  .week-section + .week-section {
+    margin-top: 8px;
   }
 
   .week-heading {
@@ -786,6 +820,111 @@ h1 {
   .day-events,
   .next-week .day-events {
     padding: 4px;
+  }
+
+  .holiday-card {
+    font-size: 15px;
+    line-height: 1.15;
+  }
+}
+
+@media (min-width: 901px) {
+  .is-short-viewport .dashboard {
+    padding: 4px 16px;
+  }
+
+  .is-short-viewport .dashboard > * + * {
+    margin-top: 8px;
+  }
+
+  .is-short-viewport .topbar {
+    min-height: 42px;
+  }
+
+  .is-short-viewport .dashboard .now-panel {
+    max-height: 78px;
+    max-height: min(78px, 25vh);
+  }
+
+  .is-short-viewport .now-content,
+  .is-short-viewport .notices-panel {
+    padding: 6px 12px;
+  }
+
+  .is-short-viewport .active-shifts,
+  .is-short-viewport .empty-state {
+    min-height: 28px;
+  }
+
+  .is-short-viewport .week-section + .week-section {
+    margin-top: 8px;
+  }
+
+  .is-short-viewport .week-heading {
+    min-height: 30px;
+  }
+
+  .is-short-viewport .day-heading,
+  .is-short-viewport .next-week .day-heading {
+    min-height: 26px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .is-short-viewport .event-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 2px;
+    margin-bottom: 2px;
+    padding: 2px 3px 2px 5px;
+  }
+
+  .is-short-viewport .event-name {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .is-short-viewport .event-role {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    text-align: left;
+  }
+
+  .is-short-viewport .event-meta {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .is-short-viewport .event-time,
+  .is-short-viewport .event-shift,
+  .is-short-viewport .event-day-off,
+  .is-short-viewport .event-absence,
+  .is-short-viewport .temporary-badge,
+  .is-short-viewport .event-role {
+    font-size: 10px;
+  }
+
+  .is-short-viewport .event-time {
+    font-size: 9.5px;
+  }
+
+  .is-short-viewport .holiday-card {
+    font-size: 15px;
+    line-height: 1.15;
+    min-height: 96px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 930px) {
+  .is-short-viewport .event-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .is-short-viewport .event-role,
+  .is-short-viewport .event-meta {
+    grid-column: 1;
+    grid-row: auto;
   }
 }
 
@@ -1057,8 +1196,8 @@ h1 {
     gap: 0;
   }
 
-  .datetime-primary {
-    gap: 12px;
+  .datetime-primary > * + * {
+    margin-left: 12px;
   }
 
   .clock,

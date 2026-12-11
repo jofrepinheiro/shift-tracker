@@ -281,3 +281,26 @@ test("replaces existing children without the newer DOM replaceChildren API", () 
   run(context, "replaceChildren(parent)");
   assert.deepEqual(parent.children, []);
 });
+
+test("uses the visible viewport height for the desktop dashboard", () => {
+  const { context } = createApp();
+  const values = {};
+  const classes = new Set();
+  context.document.documentElement = {
+    style: { setProperty: (name, value) => { values[name] = value; } },
+    classList: { toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name) }
+  };
+  context.window.innerHeight = 900;
+  context.window.visualViewport = { height: 760 };
+  run(context, "updateViewportHeight()");
+  assert.equal(values["--dashboard-height"], "760px");
+  assert.equal(classes.has("is-short-viewport"), false);
+  context.window.visualViewport.height = 500;
+  run(context, "updateViewportHeight()");
+  assert.equal(values["--dashboard-height"], "500px");
+  assert.equal(classes.has("is-short-viewport"), true);
+  delete context.window.visualViewport;
+  run(context, "updateViewportHeight()");
+  assert.equal(values["--dashboard-height"], "900px");
+  assert.equal(classes.has("is-short-viewport"), false);
+});
