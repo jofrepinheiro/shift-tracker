@@ -54,11 +54,13 @@ input {
 
 .dashboard {
   display: flex;
-  width: min(100%, 2200px);
+  width: 100%;
+  max-width: 2200px;
   min-height: 100vh;
   flex-direction: column;
   gap: 16px;
   margin: 0 auto;
+  padding: 18px;
   padding: clamp(18px, 2vw, 36px);
 }
 
@@ -93,7 +95,9 @@ p {
 
 h1 {
   margin-bottom: 0;
+  font-size: 28px;
   font-size: clamp(21px, 2vw, 28px);
+  font-weight: 600;
   font-weight: 650;
   letter-spacing: -0.035em;
 }
@@ -176,6 +180,7 @@ h1 {
 .week-heading h2 {
   margin: 0;
   font-size: 21.25px;
+  font-weight: 600;
   font-weight: 650;
   letter-spacing: -0.02em;
 }
@@ -211,7 +216,6 @@ h1 {
 .live-indicator {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   color: #a7e9dc;
   font-size: 12.5px;
   font-weight: 800;
@@ -221,6 +225,7 @@ h1 {
 .live-indicator span {
   width: 7px;
   height: 7px;
+  margin-right: 7px;
   border-radius: 50%;
   background: var(--teal);
   box-shadow: 0 0 12px rgba(78, 212, 189, 0.6);
@@ -231,7 +236,13 @@ h1 {
   min-height: 65px;
   flex-wrap: wrap;
   align-items: stretch;
-  gap: 10px;
+  margin-right: -10px;
+  margin-bottom: -10px;
+}
+
+.active-shifts > * {
+  margin-right: 10px;
+  margin-bottom: 10px;
 }
 
 .active-card {
@@ -391,7 +402,6 @@ h1 {
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
   padding: 7px 9px;
   border-bottom: 1px solid var(--line-soft);
 }
@@ -400,12 +410,14 @@ h1 {
   overflow: hidden;
   color: #c4cfd5;
   font-size: 12.5px;
+  font-weight: 700;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .day-date {
+  margin-left: 4px;
   color: var(--muted);
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
@@ -415,6 +427,7 @@ h1 {
 .is-today .day-name,
 .is-today .day-date {
   color: #07211d;
+  font-weight: 800;
   font-weight: 850;
 }
 
@@ -461,6 +474,7 @@ h1 {
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
+  overflow-wrap: break-word;
   overflow-wrap: anywhere;
 }
 
@@ -526,6 +540,7 @@ h1 {
 .event-absence {
   overflow: hidden;
   font-size: 11.25px;
+  font-weight: 700;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -585,6 +600,7 @@ h1 {
   overflow: hidden;
   color: var(--shift-color, var(--shift-default));
   font-size: 11.25px;
+  font-weight: 700;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -629,13 +645,13 @@ h1 {
 
 .sync-state {
   justify-content: flex-start;
-  gap: 8px;
 }
 
 .sync-dot {
   width: 7px;
   height: 7px;
   flex: 0 0 7px;
+  margin-right: 8px;
   border-radius: 50%;
   background: var(--teal);
 }
@@ -909,6 +925,29 @@ h1 {
     font-size: 9.5px;
   }
 
+  .is-short-viewport .is-temporary .event-name {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    flex-wrap: wrap;
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .is-short-viewport .is-temporary .event-name-text {
+    min-width: 0;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+
+  .is-short-viewport .is-temporary .event-meta {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .is-short-viewport .is-temporary .event-role {
+    grid-row: 3;
+  }
+
   .is-short-viewport .holiday-card {
     font-size: 15px;
     line-height: 1.15;
@@ -916,9 +955,24 @@ h1 {
   }
 }
 
-@media (min-width: 901px) and (max-width: 930px) {
+@media (min-width: 901px) and (max-width: 1200px) {
   .is-short-viewport .event-card {
     grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 4px;
+    padding: 3px 6px 3px 8px;
+  }
+
+  .is-short-viewport .event-name {
+    flex-wrap: wrap;
+    overflow: visible;
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  .is-short-viewport .event-name-text {
+    min-width: 0;
+    overflow-wrap: break-word;
+    white-space: normal;
   }
 
   .is-short-viewport .event-role,
@@ -931,8 +985,12 @@ h1 {
 @media (max-width: 900px) {
   .dashboard {
     min-height: 100vh;
-    gap: 12px;
+    gap: 0;
     padding: 16px 12px;
+  }
+
+  .dashboard > * + * {
+    margin-top: 12px;
   }
 
   .header-meta {
@@ -956,7 +1014,12 @@ h1 {
   }
 
   .weeks {
+    gap: 0;
     overflow-x: auto;
+  }
+
+  .week-section + .week-section {
+    margin-top: 14px;
   }
 }
 
@@ -973,8 +1036,11 @@ h1 {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
     margin-bottom: 12px;
+  }
+
+  .mobile-schedule-heading > * + * {
+    margin-left: 12px;
   }
 
   .mobile-schedule-heading h2 {
@@ -1035,8 +1101,8 @@ h1 {
     opacity: 0.5;
   }
 
-  .mobile-schedule button:focus-visible,
-  .mobile-schedule select:focus-visible {
+  .mobile-schedule button:focus,
+  .mobile-schedule select:focus {
     outline: 3px solid var(--teal);
     outline-offset: 2px;
   }
@@ -1055,8 +1121,11 @@ h1 {
   }
 
   .dashboard {
-    gap: 18px;
     padding: 18px 14px;
+  }
+
+  .dashboard > * + * {
+    margin-top: 18px;
   }
 
   .weeks,
@@ -1146,6 +1215,7 @@ h1 {
   .mobile-schedule .event-name-text,
   .mobile-schedule .event-role {
     overflow: visible;
+    overflow-wrap: break-word;
     overflow-wrap: anywhere;
     white-space: normal;
   }
@@ -1187,7 +1257,14 @@ h1 {
   .topbar {
     align-items: flex-start;
     flex-direction: column;
-    gap: 12px;
+  }
+
+  .topbar > * + * {
+    margin-top: 12px;
+  }
+
+  h1 {
+    font-size: 21px;
   }
 
   .header-meta {
@@ -1217,7 +1294,11 @@ h1 {
   .statusbar {
     align-items: flex-start;
     flex-direction: column;
-    gap: 3px;
+    gap: 0;
+  }
+
+  .statusbar > * + * {
+    margin-top: 3px;
   }
 }
 

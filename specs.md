@@ -140,6 +140,7 @@ Organizar a área principal em duas seções verticais:
 * Em ambas as grades, exibir as datas em ordem cronológica de **Domingo** a **Sábado**, de acordo com os limites das semanas e as datas consultadas.
 * No desktop (largura a partir de 901px), ajustar o painel completo à altura visível do navegador, inclusive quando houver barras do navegador, sem rolagem da página. Preservar a rolagem automática nas colunas com excesso de cards e permitir rolagem interna em "Trabalhando agora" e "Avisos" quando necessário.
 * Com altura visível de até 650px no desktop, compactar os cards semanais, mantendo nome, horário ou ausência legíveis; cargo continua disponível quando informado.
+* Em colunas estreitas, permitir que nome e identificação de temporário ocupem linhas separadas, evitando que o nome desapareça, e manter espaçamento entre cards.
 * Manter espaçamento entre as seções do painel, entre as duas semanas e entre os grupos de cards de cada dia no desktop, inclusive no Chrome 75.
 
 1. **Semana Atual (Superior):**
@@ -171,6 +172,7 @@ Usar um layout compacto que exiba pelo menos **4 eventos completos por coluna se
 
 ### 6.2 Polling e Prevenção de Flicker
 * Executar busca inicial imediata no `DOMContentLoaded` e repetir a cada `CONFIG.POLL_INTERVAL_MS`.
+* Reutilizar formatadores de data e evitar cálculos de dia para turnos que não estejam em andamento, reduzindo o processamento periódico em dispositivos limitados.
 * Comparar assinatura dos dados recebidos (ex.: hash/JSON normalizado dos eventos) com os dados atualmente renderizados; só atualizar o DOM quando houver mudança real ou mudança de dia/hora relevante para "Trabalhando agora".
 
 ### 6.3 Cache em `localStorage` e Tolerância a Falhas
@@ -184,7 +186,7 @@ Usar um layout compacto que exiba pelo menos **4 eventos completos por coluna se
 
 ## 7. Critérios de Qualidade do Código Gerado
 * Zero dependências externas obrigatórias (sem frameworks pesados ou CDNs de UI).
-* Manter compatibilidade com Chrome 75 no Android, inclusive na inicialização, renderização e navegação móvel.
+* Manter compatibilidade com Chrome 75 no Android, inclusive na inicialização, renderização, espaçamento e navegação móvel, com alternativas para recursos CSS indisponíveis nessa versão.
 * Código modular em JavaScript bem estruturado (funções puras para datas, parsing de eventos e filtro de ativos; funções dedicadas de renderização e auto-scroll).
 * CSS responsivo para Full HD (`1920x1080`) e resoluções próximas, com variáveis CSS (`:root`) para cores, fontes, espaçamentos e cores por turno.
 * **Layout mobile (largura até 700px):** mostrar "Trabalhando agora" e "Avisos" antes da escala do dia. Exibir um dia por vez, com seletor de data e botões anterior/próximo para navegar pelos 14 dias da semana atual e da próxima; disponibilizar um botão para voltar a hoje. Não avançar automaticamente. Preservar a data escolhida durante as atualizações; na virada do dia, acompanhar hoje se ele estava selecionado e, caso a data escolhida saia do período, voltar a hoje. Ocultar as grades semanais apenas no mobile. Exibir cards legíveis sem rolagem horizontal ou interna; usar a rolagem normal da página.
