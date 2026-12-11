@@ -32,6 +32,15 @@ let lastRenderSignature = "";
 let lastDateKey = "";
 let scrollControllers = [];
 let selectedMobileDate = null;
+const dateTimeFormatters = new Map();
+
+function getDateTimeFormatter(locale, options) {
+  const key = JSON.stringify([locale, options]);
+  if (!dateTimeFormatters.has(key)) {
+    dateTimeFormatters.set(key, new Intl.DateTimeFormat(locale, options));
+  }
+  return dateTimeFormatters.get(key);
+}
 
 function getPositiveNumber(value, fallback) {
   const parsed = Number(value);
@@ -39,7 +48,7 @@ function getPositiveNumber(value, fallback) {
 }
 
 function getZonedParts(date, timeZone = CONFIG.TIMEZONE) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
+  const parts = getDateTimeFormatter("en-CA", {
     timeZone,
     year: "numeric",
     month: "2-digit",
@@ -123,7 +132,7 @@ function getWeekKeys(sundayKey) {
 
 function getTimeLabel(start, end, isAllDay) {
   if (isAllDay) return "Dia todo";
-  const formatter = new Intl.DateTimeFormat(CONFIG.LOCALE, {
+  const formatter = getDateTimeFormatter(CONFIG.LOCALE, {
     timeZone: CONFIG.TIMEZONE,
     hour: "2-digit",
     minute: "2-digit",
@@ -286,18 +295,16 @@ function getEventsSignature(events) {
 }
 
 function getActiveEvents(events, now, todayKey) {
+  if (getHolidayName(events, todayKey) !== null) return [];
   return events
     .filter((event) => {
-      const start = new Date(event.startDate);
-      const end = new Date(event.endDate);
       return !isNotice(event)
         && !isHoliday(event)
-        && getHolidayName(events, todayKey) === null
-        && eventOccursOnDate(event, todayKey)
         && !event.isAllDay
         && !isAbsenceShift(event.turno)
-        && now >= start
-        && now <= end;
+        && now >= new Date(event.startDate)
+        && now <= new Date(event.endDate)
+        && eventOccursOnDate(event, todayKey);
     })
     .sort((a, b) => new Date(a.startDate) - new Date(b.startDate)
       || a.funcionario.localeCompare(b.funcionario, CONFIG.LOCALE));
@@ -427,7 +434,7 @@ function renderMobileSchedule(todayKey) {
   }
 
   const select = document.getElementById("mobile-date");
-  const formatter = new Intl.DateTimeFormat(CONFIG.LOCALE, {
+  const formatter = getDateTimeFormatter(CONFIG.LOCALE, {
     timeZone: CONFIG.TIMEZONE, weekday: "short", day: "2-digit", month: "2-digit"
   });
   replaceChildren(select, ...dates.map((dateKey) => {
@@ -499,18 +506,18 @@ function renderActiveEvents(activeEvents) {
 }
 
 function updateClock(now) {
-  const timeFormatter = new Intl.DateTimeFormat(CONFIG.LOCALE, {
+  const timeFormatter = getDateTimeFormatter(CONFIG.LOCALE, {
     timeZone: CONFIG.TIMEZONE,
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
     hourCycle: "h23"
   });
-  const weekdayFormatter = new Intl.DateTimeFormat(CONFIG.LOCALE, {
+  const weekdayFormatter = getDateTimeFormatter(CONFIG.LOCALE, {
     timeZone: CONFIG.TIMEZONE,
     weekday: "long"
   });
-  const dateFormatter = new Intl.DateTimeFormat(CONFIG.LOCALE, {
+  const dateFormatter = getDateTimeFormatter(CONFIG.LOCALE, {
     timeZone: CONFIG.TIMEZONE,
     day: "numeric",
     month: "long",
@@ -689,7 +696,7 @@ function readCache() {
 }
 
 function formatSyncTime(timestamp) {
-  return new Intl.DateTimeFormat(CONFIG.LOCALE, {
+  return getDateTimeFormatter(CONFIG.LOCALE, {
     timeZone: CONFIG.TIMEZONE,
     hour: "2-digit",
     minute: "2-digit",

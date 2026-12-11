@@ -118,6 +118,47 @@ test("counts overnight and multi-day events on each occupied day", () => {
   assert.equal(run(context, 'getActiveEvents([overnight], new Date("2026-12-02T05:00:00Z"), "2026-12-02").length'), 1);
 });
 
+test("checks day overlap only for active shifts and preserves midnight boundaries", () => {
+  const { context } = createApp();
+  run(context, `
+    const shifts = [
+      parseEvent({ id: "1", summary: "Noite | Ana",
+        start: { dateTime: "2026-12-01T22:00:00-03:00" },
+        end: { dateTime: "2026-12-02T06:00:00-03:00" } }),
+      parseEvent({ id: "2", summary: "Tarde | Bruno",
+        start: { dateTime: "2026-12-01T18:00:00-03:00" },
+        end: { dateTime: "2026-12-02T00:00:00-03:00" } }),
+      parseEvent({ id: "3", summary: "Manhã | Clara",
+        start: { dateTime: "2026-12-02T08:00:00-03:00" },
+        end: { dateTime: "2026-12-02T14:00:00-03:00" } })
+    ];
+    let overlapChecks = 0;
+    const originalOccursOnDate = eventOccursOnDate;
+    eventOccursOnDate = (event, day) => {
+      overlapChecks += 1;
+      return originalOccursOnDate(event, day);
+    };
+  `);
+  const active = run(context, 'getActiveEvents(shifts, new Date("2026-12-02T03:00:00Z"), "2026-12-02")');
+  assert.deepEqual(Array.from(active, (event) => event.funcionario), ["Ana"]);
+  assert.equal(run(context, "overlapChecks"), 2);
+});
+
+test("reuses time-zone formatters across repeated clock updates", () => {
+  const { context } = createApp();
+  let created = 0;
+  context.Intl = {
+    DateTimeFormat: function (...args) {
+      created += 1;
+      return new Intl.DateTimeFormat(...args);
+    }
+  };
+  run(context, `
+    for (let i = 0; i < 60; i++) getZonedParts(new Date("2026-12-02T03:00:00Z"));
+  `);
+  assert.equal(created, 1);
+});
+
 test("weeks run chronologically from Sunday to Saturday across calendar boundaries", () => {
   const { context } = createApp();
   for (const date of ["2026-11-29", "2026-12-03", "2026-12-05"]) {
