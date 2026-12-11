@@ -14,6 +14,8 @@ function createElement(tagName) {
     className: "",
     textContent: "",
     style: { setProperty() {} },
+    get firstChild() { return this.children[0] || null; },
+    removeChild(child) { this.children.splice(this.children.indexOf(child), 1); },
     append(...children) { this.children.push(...children); }
   };
 }
@@ -243,7 +245,6 @@ test("mobile date navigation preserves selection and follows today across day an
   const elements = {};
   for (const id of ["mobile-date", "mobile-previous", "mobile-next", "mobile-today", "mobile-day"]) {
     elements[id] = createElement("div");
-    elements[id].replaceChildren = function (...children) { this.children = children; };
   }
   context.document.getElementById = (id) => elements[id];
 
@@ -265,4 +266,18 @@ test("mobile date navigation preserves selection and follows today across day an
   assert.equal(elements["mobile-next"].disabled, true);
   run(context, 'selectedMobileDate = "2026-12-01"; renderMobileSchedule("2026-12-06")');
   assert.equal(elements["mobile-date"].value, "2026-12-06");
+});
+
+test("replaces existing children without the newer DOM replaceChildren API", () => {
+  const { context } = createApp();
+  const parent = createElement("div");
+  const previous = createElement("p");
+  const next = createElement("p");
+  parent.append(previous);
+  context.parent = parent;
+  context.next = next;
+  run(context, "replaceChildren(parent, next)");
+  assert.deepEqual(parent.children, [next]);
+  run(context, "replaceChildren(parent)");
+  assert.deepEqual(parent.children, []);
 });
