@@ -581,13 +581,51 @@ function setupAutoScroll() {
   scrollControllers.forEach((controller) => controller.stop());
   scrollControllers = [];
   fitWeekCards();
+  fitNowCards();
   if (!AUTO_SCROLL_ENABLED) return;
 
-  document.querySelectorAll(".day-events").forEach((element) => {
+  const selector = window.innerWidth > 900
+    ? ".day-events, .active-shifts, .notice-list"
+    : ".day-events";
+  document.querySelectorAll(selector).forEach((element) => {
     if (element.scrollHeight <= element.clientHeight + 2) return;
     const controller = createAutoScrollController(element);
     scrollControllers.push(controller);
     controller.start();
+  });
+}
+
+function fitNowCards() {
+  const lists = Array.from(document.querySelectorAll(".now-panel .active-shifts, .now-panel .notice-list"));
+  const cardsByList = lists.map((list) => Array.from(list.querySelectorAll(".active-card, li:not(.notice-empty)")));
+  lists.forEach((list) => { list.style.maxHeight = ""; });
+  cardsByList.forEach((cards) => cards.forEach((card) => { card.style.zoom = ""; }));
+  if (window.innerWidth <= 900) return;
+
+  const adjustments = lists.map((list, index) => {
+    const cards = cardsByList[index];
+    if (!cards.length || !list.clientHeight) return null;
+    const style = window.getComputedStyle(list);
+    const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const available = list.clientHeight - padding;
+    const heights = cards.map((card) => card.getBoundingClientRect().height);
+    return { cards, padding, available, heights };
+  });
+
+  adjustments.forEach((adjustment) => {
+    if (!adjustment || adjustment.available <= 2) return;
+    adjustment.cards.forEach((card, index) => {
+      const height = adjustment.heights[index];
+      card.style.zoom = height > 0 ? Math.min(1, (adjustment.available - 2) / height) : 1;
+    });
+  });
+
+  const limits = adjustments.map((adjustment) => {
+    if (!adjustment || adjustment.cards.length <= 4) return null;
+    return adjustment.padding + Math.max(...adjustment.cards.map((card) => card.getBoundingClientRect().height)) + 1;
+  });
+  limits.forEach((limit, index) => {
+    if (limit !== null) lists[index].style.maxHeight = `${limit}px`;
   });
 }
 

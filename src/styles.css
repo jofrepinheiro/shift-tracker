@@ -752,8 +752,77 @@ h1 {
 
   .now-content,
   .notices-panel {
+    display: flex;
     min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .now-panel .section-heading {
+    flex: 0 0 auto;
+    margin-bottom: 4px;
+  }
+
+  .now-panel .section-heading h2 {
+    font-size: 16px;
+  }
+
+  .now-panel .active-shifts,
+  .now-panel .notice-list {
+    display: grid;
+    min-height: 0;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-content: start;
+    align-items: start;
+    gap: 4px;
     overflow-y: auto;
+    margin: 0;
+  }
+
+  .now-panel .active-card {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding: 3px 4px;
+  }
+
+  .now-panel .active-name {
+    display: block;
+    overflow: visible;
+    overflow-wrap: break-word;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .now-panel .active-shift {
+    margin-top: 2px;
+    text-align: left;
+  }
+
+  .now-panel .active-shift strong,
+  .now-panel .active-shift span {
+    display: inline;
+    font-size: 9.5px;
+    line-height: 1.2;
+  }
+
+  .now-panel .active-shift span {
+    margin: 0 0 0 4px;
+  }
+
+  .now-panel .notice-list li {
+    min-width: 0;
+    padding: 3px 4px;
+    overflow-wrap: break-word;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .now-panel .empty-state,
+  .now-panel .notice-empty {
+    grid-column: 1 / -1;
   }
 
   .weeks {
@@ -845,7 +914,6 @@ h1 {
     margin-bottom: 6px;
   }
 
-  .active-shifts,
   .empty-state {
     min-height: 40px;
   }
@@ -899,7 +967,6 @@ h1 {
     padding: 6px 12px;
   }
 
-  .is-short-viewport .active-shifts,
   .is-short-viewport .empty-state {
     min-height: 28px;
   }

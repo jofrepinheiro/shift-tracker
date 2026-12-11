@@ -134,6 +134,7 @@ O layout deve ser projetado para visualização em monitor/TV em modo paisagem, 
 * Cada item deve exibir: **Nome**, **Cargo/Função**, **Turno** e **Horário de início e fim** (`horarioLabel`).
 * Caso nenhum funcionário esteja ativo no momento, exibir mensagem clara de fallback (ex.: `Nenhum turno em andamento neste horário`).
 * A área direita deve ter o título "Avisos" e listar os avisos do dia corrente (ver 4.4); se não houver nenhum, exibir um estado neutro discreto (`Nenhum aviso no momento`).
+* No desktop, compactar os itens de cada área para exibir pelo menos quatro simultaneamente, com rolagem automática interna apenas quando houver mais de quatro. Preservar o layout móvel.
 
 ### 5.3 Grade Semanal — Duas Visões Empilhadas
 Organizar a área principal em duas seções verticais:
