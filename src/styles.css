@@ -676,6 +676,38 @@ h1 {
   color: var(--teal);
 }
 
+.fullscreen-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fullscreen-control button {
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--text);
+  background: var(--panel-raised);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.fullscreen-control button:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.fullscreen-control button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.fullscreen-error {
+  margin-left: 8px;
+  color: var(--red);
+}
+
 [hidden] {
   display: none !important;
 }
@@ -957,7 +989,6 @@ h1 {
 
 @media (min-width: 901px) and (max-width: 1200px) {
   .is-short-viewport .event-card {
-    grid-template-columns: minmax(0, 1fr);
     margin-bottom: 4px;
     padding: 3px 6px 3px 8px;
   }
@@ -975,11 +1006,6 @@ h1 {
     white-space: normal;
   }
 
-  .is-short-viewport .event-role,
-  .is-short-viewport .event-meta {
-    grid-column: 1;
-    grid-row: auto;
-  }
 }
 
 @media (max-width: 900px) {

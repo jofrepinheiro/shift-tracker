@@ -125,6 +125,7 @@ O layout deve ser projetado para visualização em monitor/TV em modo paisagem, 
 * Não exibir ícone de marca, texto auxiliar de operação ou indicadores de ciclo em nenhum painel.
 * **Relógio e data atual:** relógio em tempo real (`HH:MM:SS`) atualizado a cada `1000ms`, data completa em `pt-BR` e dia da semana com destaque tipográfico equivalente ao relógio.
 * **Status de sincronização:** indicador discreto com horário da última atualização bem-sucedida e aviso visual sutil caso esteja exibindo dados em cache por falha de rede.
+* No rodapé, oferecer um botão para entrar e sair da tela cheia mediante interação do usuário, quando suportado pelo navegador.
 
 ### 5.2 Seção "Trabalhando Agora"
 * Dividir o painel horizontalmente em duas áreas: funcionários ativos à esquerda e avisos à direita.
@@ -153,7 +154,7 @@ Organizar a área principal em duas seções verticais:
    * 7 colunas: **Domingo** a **Sábado** com respectivas datas `DD/MM`.
 
 ### 5.4 Card de Evento Dentro de Cada Coluna do Dia
-Usar um layout compacto que exiba pelo menos **4 eventos completos por coluna sem rolagem** em monitores Full HD (`1920x1080`) e resoluções próximas. Os cards mantêm os dados abaixo, com nome e cargo na mesma linha quando houver cargo; para mais eventos, manter a rolagem automática:
+Usar um layout compacto que exiba pelo menos **4 eventos completos por coluna sem rolagem** também em telas desktop de baixa resolução. Ajustar os cards ao espaço disponível e permitir rolagem automática somente nas colunas com mais de quatro eventos. Os cards mantêm os dados abaixo:
 * **Nome do funcionário** (destaque principal do card)
 * **Cargo/Função**
 * **Horário de início e fim** (ex.: `08:00 – 14:00`)

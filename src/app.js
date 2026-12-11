@@ -580,6 +580,7 @@ function getRenderSignature(todayKey, activeEvents) {
 function setupAutoScroll() {
   scrollControllers.forEach((controller) => controller.stop());
   scrollControllers = [];
+  fitWeekCards();
   if (!AUTO_SCROLL_ENABLED) return;
 
   document.querySelectorAll(".day-events").forEach((element) => {
@@ -587,6 +588,55 @@ function setupAutoScroll() {
     const controller = createAutoScrollController(element);
     scrollControllers.push(controller);
     controller.start();
+  });
+}
+
+function fitWeekCards() {
+  const lists = Array.from(document.querySelectorAll(".week-grid .day-events"));
+  const cardsByList = lists.map((list) => Array.from(list.querySelectorAll(".event-card")));
+  lists.forEach((list) => { list.style.maxHeight = ""; });
+  cardsByList.forEach((cards) => cards.forEach((card) => {
+    card.style.zoom = "";
+  }));
+  if (window.innerWidth <= 900) return;
+
+  const adjustments = lists.map((list, index) => {
+    const cards = cardsByList[index];
+    if (!cards.length || !list.clientHeight) return null;
+    const listStyle = window.getComputedStyle(list);
+    const padding = parseFloat(listStyle.paddingTop) + parseFloat(listStyle.paddingBottom);
+    const available = list.clientHeight - padding;
+    const sizes = cards.map((card) => {
+      const style = window.getComputedStyle(card);
+      return {
+        height: card.getBoundingClientRect().height,
+        margin: parseFloat(style.marginTop) + parseFloat(style.marginBottom)
+      };
+    });
+    const total = sizes.map((size) => size.height + size.margin)
+      .sort((a, b) => b - a)
+      .slice(0, 4)
+      .reduce((sum, height) => sum + height, 0);
+    const scale = total > 0 ? Math.min(1, Math.max(0, available - 8) / total) : 1;
+    return { cards, sizes, padding, scale };
+  });
+
+  adjustments.forEach((adjustment) => {
+    if (!adjustment || adjustment.scale <= 0) return;
+    adjustment.cards.forEach((card) => {
+      card.style.zoom = adjustment.scale;
+    });
+  });
+
+  const limits = adjustments.map((adjustment) => {
+    if (!adjustment || adjustment.cards.length <= 4) return null;
+    const heights = adjustment.cards.map((card, index) =>
+      card.getBoundingClientRect().height + adjustment.sizes[index].margin * Number(card.style.zoom)
+    ).sort((a, b) => b - a);
+    return adjustment.padding + heights.slice(0, 4).reduce((sum, height) => sum + height, 0);
+  });
+  limits.forEach((limit, index) => {
+    if (limit !== null) lists[index].style.maxHeight = `${limit}px`;
   });
 }
 
@@ -601,6 +651,45 @@ function updateViewportHeight() {
 function handleViewportResize() {
   updateViewportHeight();
   setupAutoScroll();
+}
+
+function setupFullscreen() {
+  const button = document.getElementById("fullscreen-toggle");
+  const errorMessage = document.getElementById("fullscreen-error");
+  const root = document.documentElement;
+  const request = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (!request || !exit) {
+    button.disabled = true;
+    button.title = "Tela cheia não disponível neste navegador";
+    return;
+  }
+
+  const isFullscreen = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const updateButton = () => {
+    const active = isFullscreen();
+    button.textContent = active ? "Sair da tela cheia" : "Tela cheia";
+    button.setAttribute("aria-pressed", String(active));
+  };
+  const showError = (error) => {
+    console.error("Não foi possível alterar a tela cheia", error);
+    errorMessage.textContent = "Não foi possível alterar a tela cheia.";
+    errorMessage.hidden = false;
+  };
+  button.addEventListener("click", () => {
+    errorMessage.hidden = true;
+    try {
+      const result = isFullscreen() ? exit.call(document) : request.call(root);
+      if (result && typeof result.catch === "function") result.catch(showError);
+    } catch (error) {
+      showError(error);
+    }
+  });
+  document.addEventListener("fullscreenchange", updateButton);
+  document.addEventListener("webkitfullscreenchange", updateButton);
+  document.addEventListener("fullscreenerror", showError);
+  document.addEventListener("webkitfullscreenerror", showError);
+  updateButton();
 }
 
 function createAutoScrollController(element) {
@@ -807,6 +896,7 @@ function startClock() {
 document.addEventListener("DOMContentLoaded", () => {
   updateBranding();
   setupMobileNavigation();
+  setupFullscreen();
   updateViewportHeight();
   renderBoard(getReferenceNow(), true);
   startClock();
